@@ -41,6 +41,7 @@ export function errorMessage(error, fallback = "Something went wrong. Please try
       .map((d) => `${(d.loc || []).filter((x) => x !== "body").join(".")}: ${(d.msg || "").replace("Value error, ", "")}`)
       .join("; ");
   }
+  if (error.response.status >= 500) return `Server error (${error.response.status}). Check that the backend terminal is running on port 8000 and read its error output.`;
   return fallback;
 }
 

@@ -4,6 +4,7 @@ const data = (p) => p.then((r) => r.data);
 
 export const authService = {
   login: (email, password) => data(api.post("/api/auth/login", { email, password })),
+  quickStart: (payload) => data(api.post("/api/auth/quick-start", payload)),
   register: (payload) => data(api.post("/api/auth/register", payload)),
   me: () => data(api.get("/api/users/me")),
   updateMe: (payload) => data(api.put("/api/users/me", payload)),
@@ -45,4 +46,11 @@ export const adminService = {
     form.append("file", file);
     return data(api.post("/api/admin/businesses/upload", form, { headers: { "Content-Type": "multipart/form-data" } }));
   },
+};
+
+export const intelService = {
+  search: (q, limit = 30) => data(api.get("/api/search", { params: { q, limit } })),
+  similar: (id, limit = 5) => data(api.get(`/api/search/similar/${id}`, { params: { limit } })),
+  chains: (params) => data(api.get("/api/chains/me", { params })),
+  network: () => data(api.get("/api/chains/network")),
 };

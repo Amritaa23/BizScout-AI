@@ -2,7 +2,7 @@ import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   BarChart3, Bookmark, Building2, Compass, FileUp, LayoutDashboard, LogOut, Menu, MessageSquare,
-  Settings, Sparkles, UserCircle, Users, X,
+  Network, ScanSearch, Settings, Sparkles, UserCircle, Users, X,
 } from "lucide-react";
 import { Logo } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
@@ -10,6 +10,8 @@ import { useAuth } from "../context/AuthContext";
 const BUSINESS_NAV = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/matches", label: "AI Matches", icon: Sparkles },
+  { to: "/search", label: "Smart Search", icon: ScanSearch },
+  { to: "/chains", label: "Value Chain", icon: Network },
   { to: "/discover", label: "Discover", icon: Compass },
   { to: "/saved", label: "Saved", icon: Bookmark },
   { to: "/inquiries", label: "Inquiries", icon: MessageSquare },
@@ -20,6 +22,7 @@ const ADMIN_NAV = [
   { to: "/admin/businesses", label: "Businesses", icon: Users },
   { to: "/admin/upload", label: "CSV Upload", icon: FileUp },
   { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
+  { to: "/admin/network", label: "Supply Network", icon: Network },
 ];
 
 export default function AppLayout() {

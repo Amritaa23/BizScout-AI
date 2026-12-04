@@ -19,8 +19,8 @@ export default function Account() {
     e.preventDefault();
     const errs = {};
     if (name.trim().length < 2) errs.name = "Enter your full name";
-    if (password && (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)))
-      errs.password = "Minimum 8 characters with a letter and a number";
+    if (password && password.length < 4)
+      errs.password = "Minimum 4 characters";
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setBusy(true);

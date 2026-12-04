@@ -34,6 +34,7 @@ export function AuthProvider({ children }) {
   };
 
   const login = async (email, password) => acceptSession(await authService.login(email, password));
+  const quickStart = async (business) => acceptSession(await authService.quickStart(business));
   const register = async (payload) => acceptSession(await authService.register(payload));
   const logout = () => {
     tokenStore.clear();
@@ -41,7 +42,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, refresh, isAdmin: user?.role === "admin" }}>
+    <AuthContext.Provider value={{ user, loading, login, register, quickStart, logout, refresh, isAdmin: user?.role === "admin" }}>
       {children}
     </AuthContext.Provider>
   );

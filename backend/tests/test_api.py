@@ -37,13 +37,17 @@ def test_login_rejects_bad_password(client):
     assert r.status_code == 401
 
 
-def test_registration_validation(client):
+def test_registration_is_simple_but_validated(client):
     bad = client.post("/api/auth/register", json={
-        "full_name": "X", "email": "not-an-email", "password": "short", "business": {**BIZ}})
-    assert bad.status_code == 422
-    weak = client.post("/api/auth/register", json={
-        "full_name": "Valid Name", "email": "weak@example.com", "password": "onlyletters", "business": {**BIZ}})
-    assert weak.status_code == 422
+        "full_name": "X", "email": "ab", "password": "abc", "business": {**BIZ}})
+    assert bad.status_code == 422  # name, login id and password too short
+    simple = client.post("/api/auth/register", json={
+        "full_name": "Simple User", "email": "testuser", "password": "1234", "business": {**BIZ}})
+    assert simple.status_code == 201, simple.text  # any username + short password is fine for the project
+    assert client.post("/api/auth/login", json={"email": "TestUser", "password": "1234"}).status_code == 200
+    dup = client.post("/api/auth/register", json={
+        "full_name": "Simple User", "email": "testuser", "password": "1234", "business": {**BIZ}})
+    assert dup.status_code == 409
 
 
 def test_protected_routes_need_token(client):
@@ -214,3 +218,13 @@ def test_admin_analytics_and_stats(client, admin_headers):
     a = client.get("/api/admin/analytics", headers=admin_headers).json()
     assert a["businesses_by_industry"] and a["businesses_by_size"] and "inquiries_by_status" in a
     assert sum(x["value"] for x in a["businesses_by_industry"]) == s["total_businesses"]
+
+
+def test_quick_start_creates_business_without_login(client):
+    r = client.post("/api/auth/quick-start", json={**BIZ, "name": "Random Chai Stall"})
+    assert r.status_code == 201, r.text
+    h = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    assert client.get("/api/businesses/me", headers=h).json()["name"] == "Random Chai Stall"
+    assert client.get("/api/opportunities", headers=h).status_code == 200
+    assert client.get("/api/search", params={"q": "packaging"}, headers=h).status_code == 200
+    assert client.post("/api/auth/quick-start", json={"name": "x"}).status_code == 422

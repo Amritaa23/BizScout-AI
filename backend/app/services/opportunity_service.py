@@ -5,6 +5,7 @@ from ..ai import MatchingEngine, WEIGHTS, profile_of
 from ..models import Business, SavedOpportunity
 from ..schemas.business import BusinessOut
 from ..schemas.opportunity import FactorScores, OpportunityOut
+from . import intel_service
 
 
 def _to_out(result, saved_ids: set[int]) -> OpportunityOut:
@@ -22,8 +23,7 @@ def _to_out(result, saved_ids: set[int]) -> OpportunityOut:
 
 
 def build_engine(db: Session) -> MatchingEngine:
-    businesses = db.scalars(select(Business).where(Business.is_active.is_(True))).all()
-    return MatchingEngine([profile_of(b) for b in businesses])
+    return intel_service.get_engine(db)  # cached; rebuilt automatically when the directory changes
 
 
 def _saved_ids(db: Session, user_id: int) -> set[int]:

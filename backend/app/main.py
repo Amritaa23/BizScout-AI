@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
-from .routes import admin, auth, businesses, dashboard, inquiries, opportunities
+from .routes import admin, auth, businesses, dashboard, inquiries, intelligence, opportunities
 from .seed import seed
 
 
@@ -27,7 +27,7 @@ app.add_middleware(
     allow_methods=["*"], allow_headers=["*"],
 )
 
-for r in (auth.router, businesses.router, opportunities.router, inquiries.router, dashboard.router, admin.router):
+for r in (auth.router, businesses.router, opportunities.router, inquiries.router, dashboard.router, admin.router, intelligence.router):
     app.include_router(r)
 
 

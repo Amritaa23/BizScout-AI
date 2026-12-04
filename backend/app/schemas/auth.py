@@ -1,26 +1,19 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class UserCreate(BaseModel):
     full_name: str = Field(min_length=2, max_length=120)
-    email: EmailStr
-    password: str = Field(min_length=8, max_length=72)
-
-    @field_validator("password")
-    @classmethod
-    def password_strength(cls, v: str) -> str:
-        if not any(c.isalpha() for c in v) or not any(c.isdigit() for c in v):
-            raise ValueError("Password must contain at least one letter and one number")
-        return v
+    email: str = Field(min_length=3, max_length=255)  # any login id (project mode: no strict email format)
+    password: str = Field(min_length=4, max_length=72)
 
 
 class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
     full_name: str
-    email: EmailStr
+    email: str
     role: str
     is_active: bool
     created_at: datetime
@@ -29,7 +22,7 @@ class UserOut(BaseModel):
 
 class UserUpdate(BaseModel):
     full_name: str | None = Field(default=None, min_length=2, max_length=120)
-    password: str | None = Field(default=None, min_length=8, max_length=72)
+    password: str | None = Field(default=None, min_length=4, max_length=72)
 
 
 class Token(BaseModel):

@@ -26,7 +26,7 @@ export default function Landing() {
               transparent factors, and tells you what to do next.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/register" className="btn-primary px-6 py-3 text-base">Register your business <ArrowRight className="h-4 w-4" /></Link>
+              <Link to="/start" className="btn-primary px-6 py-3 text-base">Try it now - no login <ArrowRight className="h-4 w-4" /></Link>
               <Link to="/login" className="btn border border-navy-400 px-6 py-3 text-base text-white hover:bg-navy-800">Log in</Link>
             </div>
           </div>
@@ -69,7 +69,7 @@ export default function Landing() {
               <div key={n}><span className="flex h-9 w-9 items-center justify-center rounded-full bg-navy-800 font-bold text-white">{n}</span><h3 className="mt-3 font-bold text-navy-900">{t}</h3><p className="mt-1 text-sm text-slate-600">{d}</p></div>
             ))}
           </div>
-          <Link to="/register" className="btn-primary mt-10 px-6 py-3 text-base">Start discovering opportunities</Link>
+          <Link to="/start" className="btn-primary mt-10 px-6 py-3 text-base">Start discovering opportunities</Link>
         </div>
       </section>
     </>

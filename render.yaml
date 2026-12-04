@@ -1,0 +1,20 @@
+# Render Blueprint: deploys the FastAPI backend as a free web service.
+# Dashboard -> New -> Blueprint -> pick this GitHub repo.
+services:
+  - type: web
+    name: bizscout-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://bizscout.amritaarl.com   # change to your frontend subdomain
+      - key: SEED_SAMPLE_DATA
+        value: "true"

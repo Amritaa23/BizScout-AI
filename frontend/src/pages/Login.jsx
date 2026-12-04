@@ -21,7 +21,7 @@ export default function Login() {
   const submit = async (e) => {
     e.preventDefault();
     const errs = {};
-    if (!/^\S+@\S+\.\S+$/.test(form.email)) errs.email = "Enter a valid email address";
+    if (!form.email.trim()) errs.email = "Enter your email or username";
     if (!form.password) errs.password = "Password is required";
     setErrors(errs);
     setServerError("");
@@ -45,8 +45,8 @@ export default function Login() {
       <p className="mt-1 text-center text-sm text-slate-500">Log in to your BizScout AI account</p>
       <form onSubmit={submit} className="card mt-8 space-y-4" noValidate>
         <ErrorBox message={serverError} />
-        <Field label="Email" error={errors.email}>
-          <input type="email" autoComplete="email" className={`input ${errors.email ? "input-error" : ""}`} value={form.email} onChange={set("email")} />
+        <Field label="Email or username" error={errors.email}>
+          <input type="text" autoComplete="username" className={`input ${errors.email ? "input-error" : ""}`} value={form.email} onChange={set("email")} />
         </Field>
         <Field label="Password" error={errors.password}>
           <input type="password" autoComplete="current-password" className={`input ${errors.password ? "input-error" : ""}`} value={form.password} onChange={set("password")} />
@@ -54,7 +54,7 @@ export default function Login() {
         <button className="btn-primary w-full" disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />} Log in</button>
       </form>
       <p className="mt-4 text-center text-sm text-slate-600">
-        New to BizScout AI? <Link to="/register" className="font-semibold text-teal-600 hover:underline">Register your business</Link>
+        Just testing? <Link to="/start" className="font-semibold text-teal-600 hover:underline">Create a business and skip login</Link> · <Link to="/register" className="font-semibold text-teal-600 hover:underline">Register your business</Link>
       </p>
     </div>
   );

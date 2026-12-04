@@ -12,7 +12,7 @@ export default function Register() {
   const toast = useToast();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
-  const [account, setAccount] = useState({ full_name: "", email: "", password: "", confirm: "" });
+  const [account, setAccount] = useState({ full_name: "", email: "", password: "" });
   const [errors, setErrors] = useState({});
   const [serverErrors, setServerErrors] = useState({});
   const [serverMsg, setServerMsg] = useState("");
@@ -23,11 +23,9 @@ export default function Register() {
   const next = (e) => {
     e.preventDefault();
     const errs = {};
-    if (account.full_name.trim().length < 2) errs.full_name = "Enter your full name";
-    if (!/^\S+@\S+\.\S+$/.test(account.email)) errs.email = "Enter a valid email address";
-    if (account.password.length < 8) errs.password = "At least 8 characters";
-    else if (!/[A-Za-z]/.test(account.password) || !/\d/.test(account.password)) errs.password = "Include at least one letter and one number";
-    if (account.confirm !== account.password) errs.confirm = "Passwords do not match";
+    if (account.full_name.trim().length < 2) errs.full_name = "Enter your name";
+    if (account.email.trim().length < 3) errs.email = "Enter at least 3 characters";
+    if (account.password.length < 4) errs.password = "At least 4 characters";
     setErrors(errs);
     if (!Object.keys(errs).length) setStep(2);
   };
@@ -66,15 +64,14 @@ export default function Register() {
         {step === 1 ? (
           <form onSubmit={next} className="space-y-4" noValidate>
             <Field label="Full name" required error={errors.full_name}><input className={`input ${errors.full_name ? "input-error" : ""}`} value={account.full_name} onChange={set("full_name")} /></Field>
-            <Field label="Email" required error={errors.email}><input type="email" autoComplete="email" className={`input ${errors.email ? "input-error" : ""}`} value={account.email} onChange={set("email")} /></Field>
-            <Field label="Password" required error={errors.password} hint="Minimum 8 characters with a letter and a number">
+            <Field label="Email or username" required error={errors.email} hint="Anything works, e.g. test or you@mail.com"><input type="text" autoComplete="username" className={`input ${errors.email ? "input-error" : ""}`} value={account.email} onChange={set("email")} /></Field>
+            <Field label="Password" required error={errors.password} hint="Minimum 4 characters">
               <input type="password" autoComplete="new-password" className={`input ${errors.password ? "input-error" : ""}`} value={account.password} onChange={set("password")} />
             </Field>
-            <Field label="Confirm password" required error={errors.confirm}><input type="password" autoComplete="new-password" className={`input ${errors.confirm ? "input-error" : ""}`} value={account.confirm} onChange={set("confirm")} /></Field>
             <button className="btn-primary w-full">Continue <ArrowRight className="h-4 w-4" /></button>
           </form>
         ) : (
-          <BusinessForm initial={{ contact_email: account.email }} onSubmit={submit} busy={busy} serverErrors={serverErrors} submitLabel="Create account">
+          <BusinessForm initial={{ contact_email: account.email.includes("@") ? account.email : "" }} onSubmit={submit} busy={busy} serverErrors={serverErrors} submitLabel="Create account">
             <button type="button" className="btn-outline" onClick={() => setStep(1)}><ArrowLeft className="h-4 w-4" /> Back</button>
           </BusinessForm>
         )}

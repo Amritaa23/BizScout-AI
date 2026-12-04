@@ -19,8 +19,6 @@ export function validateBusiness(v) {
   const e = {};
   if (!v.name.trim() || v.name.trim().length < 2) e.name = "Business name is required (min 2 characters)";
   if (!v.industry.trim()) e.industry = "Select or enter an industry";
-  if (!v.products_offered.trim() && !v.services_offered.trim()) e.products_offered = "List at least one product or service you offer";
-  if (!v.needs.trim()) e.needs = "Describe what you are looking for so the AI can match suppliers and partners";
   if (!v.city.trim()) e.city = "City is required for location matching";
   if (Number(v.years_operating) < 0 || Number.isNaN(Number(v.years_operating))) e.years_operating = "Enter a valid number";
   if (Number(v.annual_revenue_lakhs) < 0 || Number.isNaN(Number(v.annual_revenue_lakhs))) e.annual_revenue_lakhs = "Enter a valid number";
@@ -61,13 +59,13 @@ export default function BusinessForm({ initial, onSubmit, submitLabel = "Save", 
             <textarea rows={3} className={cls("description")} value={v.description} onChange={set("description")} />
           </Field>
         </div>
-        <Field label="Products you offer" required error={errors.products_offered} hint="Comma separated, e.g. corrugated cartons, pouches">
+        <Field label="Products you offer" error={errors.products_offered} hint="Comma separated, e.g. corrugated cartons, pouches">
           <textarea rows={3} className={cls("products_offered")} value={v.products_offered} onChange={set("products_offered")} />
         </Field>
         <Field label="Services you offer" error={errors.services_offered}>
           <textarea rows={3} className={cls("services_offered")} value={v.services_offered} onChange={set("services_offered")} />
         </Field>
-        <Field label="What you need / are looking for" required error={errors.needs} hint="Products, services or customers you want to find">
+        <Field label="What you need / are looking for" error={errors.needs} hint="Products, services or customers you want to find">
           <textarea rows={3} className={cls("needs")} value={v.needs} onChange={set("needs")} />
         </Field>
         <Field label="Partnership requirements" error={errors.requirements} hint='e.g. "minimum 3 years operating, located in Karnataka, medium"'>

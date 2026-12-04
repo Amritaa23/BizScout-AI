@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 BUSINESS_SIZES = ("micro", "small", "medium", "large")
 
@@ -99,13 +99,6 @@ class RegisterBusiness(BaseModel):
     """Combined registration: user account + business profile in one request."""
 
     full_name: str = Field(min_length=2, max_length=120)
-    email: EmailStr
-    password: str = Field(min_length=8, max_length=72)
+    email: str = Field(min_length=3, max_length=255)  # any login id
+    password: str = Field(min_length=4, max_length=72)
     business: BusinessCreate
-
-    @field_validator("password")
-    @classmethod
-    def password_strength(cls, v: str) -> str:
-        if not any(c.isalpha() for c in v) or not any(c.isdigit() for c in v):
-            raise ValueError("Password must contain at least one letter and one number")
-        return v

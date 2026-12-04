@@ -1,7 +1,7 @@
 """CSV import with per-row validation and meaningful error messages."""
+import csv
 import io
 
-import pandas as pd
 from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -61,7 +61,8 @@ def _format_errors(exc: ValidationError) -> list[str]:
     return msgs
 
 
-def parse_csv(content: bytes) -> pd.DataFrame:
+def parse_csv(content: bytes) -> list[dict]:
+    """Return the CSV as a list of row dicts (standard-library csv; no pandas needed)."""
     if not content:
         raise CSVError("The uploaded file is empty.")
     if len(content) > MAX_BYTES:
@@ -71,23 +72,32 @@ def parse_csv(content: bytes) -> pd.DataFrame:
     except UnicodeDecodeError:
         raise CSVError("File must be UTF-8 encoded CSV.")
     try:
-        df = pd.read_csv(io.StringIO(text), dtype=str, keep_default_na=False)
-    except Exception as exc:  # pandas raises several parser errors
+        reader = csv.reader(io.StringIO(text))
+        header = next(reader, None)
+        if not header:
+            raise CSVError("The uploaded file is empty.")
+        cols = [ALIASES.get(c.strip().lower().replace(" ", "_"), c.strip().lower().replace(" ", "_")) for c in header]
+        rows = []
+        for r in reader:
+            if not any(cell.strip() for cell in r):
+                continue  # skip blank lines
+            r = (r + [""] * len(cols))[: len(cols)]
+            rows.append(dict(zip(cols, r)))
+    except csv.Error as exc:
         raise CSVError(f"Could not parse CSV: {exc}")
-    df.columns = [ALIASES.get(c.strip().lower().replace(" ", "_"), c.strip().lower().replace(" ", "_")) for c in df.columns]
-    missing = [c for c in REQUIRED_COLUMNS if c not in df.columns]
+    missing = [c for c in REQUIRED_COLUMNS if c not in cols]
     if missing:
         raise CSVError(f"Missing required column(s): {', '.join(missing)}. Expected columns: "
                        f"{', '.join(REQUIRED_COLUMNS + OPTIONAL_COLUMNS)}")
-    if len(df) == 0:
+    if len(rows) == 0:
         raise CSVError("CSV has a header but no data rows.")
-    if len(df) > MAX_ROWS:
-        raise CSVError(f"CSV has {len(df)} rows; the maximum is {MAX_ROWS}.")
-    return df
+    if len(rows) > MAX_ROWS:
+        raise CSVError(f"CSV has {len(rows)} rows; the maximum is {MAX_ROWS}.")
+    return rows
 
 
 def import_businesses(db: Session, content: bytes) -> dict:
-    df = parse_csv(content)
+    rows = parse_csv(content)
     existing = {
         (n.lower(), (c or "").lower())
         for n, c in db.execute(select(Business.name, Business.city)).all()
@@ -96,7 +106,7 @@ def import_businesses(db: Session, content: bytes) -> dict:
     valid: list[BusinessCreate] = []
     invalid: list[dict] = []
 
-    for idx, row in enumerate(df.to_dict(orient="records"), start=2):  # row 1 is header
+    for idx, row in enumerate(rows, start=2):  # row 1 is header
         errors: list[str] = []
         data: dict = {}
         for col in REQUIRED_COLUMNS + OPTIONAL_COLUMNS:
@@ -126,7 +136,7 @@ def import_businesses(db: Session, content: bytes) -> dict:
         db.add(Business(**biz.model_dump()))
     db.commit()
     return {
-        "total_rows": len(df),
+        "total_rows": len(rows),
         "imported": len(valid),
         "skipped": len(invalid),
         "invalid_rows": invalid,
